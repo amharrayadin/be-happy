@@ -30,11 +30,11 @@ export function LegalPage({ locale, copy, kind }: { locale: Locale; copy: Copy; 
       <p className="legal-intro">{kind === "privacy" ? copy.privacyIntro : copy.termsIntro}</p>
       {sections.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
       <p className="legal-contact">{kind === "privacy" ? copy.privacyContact : copy.termsContact}</p>
-      <nav className="legal-links" aria-label={copy.navigation}>
+      <div className="legal-links" role="group" aria-label={copy.navigation}>
         <Link href="/privacy" locale={locale}>{copy.privacyLink}</Link>
         <Link href="/terms" locale={locale}>{copy.termsLink}</Link>
         <LanguageSwitcher locale={locale} href={kind === "privacy" ? "/privacy" : "/terms"} label={copy.languageLabel} englishName={copy.englishName} indonesianName={copy.indonesianName} />
-      </nav>
+      </div>
     </article>
   </main>;
 }

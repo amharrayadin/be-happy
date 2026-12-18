@@ -6,6 +6,7 @@ import { getWitaIsoWeek, formatWitaDate } from "@/lib/week";
 import { Link } from "@/src/i18n/navigation";
 import { ThemeSelect } from "@/components/theme/theme-select";
 import { NoteForm } from "@/components/notes/note-form";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
 import { redirect } from "next/navigation";
@@ -31,6 +32,7 @@ async function AuthenticatedHome({ params }: { params: Promise<{ locale: string 
           <Link className="notes-back" href="/notes" locale={locale}>{copy.notes}</Link>
           <Link className="notes-back" href="/calendar" locale={locale}>{copy.calendar}</Link>
           <Link className="notes-back" href="/profile" locale={locale}>{copy.profile}</Link>
+          <LanguageSwitcher locale={locale} href="/home" label={messages.auth.languageLabel} englishName={messages.auth.englishName} indonesianName={messages.auth.indonesianName} />
           <ThemeSelect label={messages.auth.themeLabel} systemLabel={messages.auth.themeSystem} lightLabel={messages.auth.themeLight} darkLabel={messages.auth.themeDark} />
           <form action={logoutAction}><input type="hidden" name="locale" value={locale} /><button className="home-signout" type="submit">{copy.signOut}</button></form>
         </div>

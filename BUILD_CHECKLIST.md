@@ -6,9 +6,10 @@ This is the running project checkpoint. Update it after each milestone so work c
 
 - **Last checkpoint:** Milestones 1–9 implemented; the development Supabase migration is applied and verified.
 - **Current:** All planned MVP implementation phases are built.
-- **Next action:** When ready, run the deferred automated and manual QA, complete provider-specific setup, and review the operator details in the public legal pages.
+- **Latest UI update:** Language switching now shows an `EN`/`ID` segmented control, and theme selection uses accessible System/Sun/Moon icon buttons.
+- **Next action:** Complete the remaining E2E and manual QA, provider-specific setup, and operator review of the public legal pages.
 - **Database:** `migrations/app/20261218T0900_initial_auth_notes_rate_limit_notes` is applied to the authorized development database. `pnpm prisma db verify` previously confirmed its schema and contract signature match. No schema changes were needed for Milestones 6–9.
-- **Latest verification:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (14 tests), and `pnpm build` pass. The initial build caught a request-time clock read on a static route; the footer now uses static localized copy and the build passes.
+- **Latest verification:** After the language/theme switcher update, `pnpm typecheck`, `pnpm lint`, `pnpm test` (14 tests), and `pnpm build` pass.
 - **Deferred QA:** There is no `tests/e2e` directory or `test:e2e` script yet. Auth E2E with generated fixtures and Google mock; note CRUD E2E; both-language and both-theme flows; manual 375px, 768px, and 1280px viewport, keyboard, and screen-reader checks; production email/OAuth and release verification remain pending.
 - **Launch-specific:** Configure production Vercel/Supabase/Google/Resend settings, provide an operator contact channel, and review the included policy copy for the actual deployment.
 

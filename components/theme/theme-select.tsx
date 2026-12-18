@@ -1,5 +1,6 @@
 "use client";
 
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { saveThemePreferenceAction } from "@/lib/profile/actions";
@@ -8,13 +9,13 @@ const subscribeToNothing = () => () => {};
 const getMountedSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-export function ThemeSelect({
-  label,
-  systemLabel,
-  lightLabel,
-  darkLabel,
-  initialTheme,
-}: {
+const choices = [
+  { value: "system", Icon: Monitor },
+  { value: "light", Icon: Sun },
+  { value: "dark", Icon: Moon },
+] as const;
+
+export function ThemeSelect({ label, systemLabel, lightLabel, darkLabel, initialTheme }: {
   label: string;
   systemLabel: string;
   lightLabel: string;
@@ -28,23 +29,22 @@ export function ThemeSelect({
     if (initialTheme) setTheme(initialTheme);
   }, [initialTheme, setTheme]);
 
-  return (
-    <label className="theme-select-label">
-      <span className="sr-only">{label}</span>
-      <select
-        className="theme-select"
-        aria-label={label}
-        value={mounted ? theme ?? "system" : "system"}
-        onChange={(event) => {
-          const value = event.target.value;
-          setTheme(value);
-          void saveThemePreferenceAction(value);
-        }}
-      >
-        <option value="system">{systemLabel}</option>
-        <option value="light">{lightLabel}</option>
-        <option value="dark">{darkLabel}</option>
-      </select>
-    </label>
-  );
+  const selected = mounted ? theme ?? "system" : "system";
+  const labels = { system: systemLabel, light: lightLabel, dark: darkLabel };
+
+  return <div className="theme-switcher" role="group" aria-label={label}>
+    {choices.map(({ value, Icon }) => <button
+      key={value}
+      className="theme-switcher-button"
+      type="button"
+      aria-label={labels[value]}
+      title={labels[value]}
+      aria-pressed={selected === value}
+      onClick={() => {
+        if (selected === value) return;
+        setTheme(value);
+        void saveThemePreferenceAction(value);
+      }}
+    ><Icon size={17} strokeWidth={1.9} aria-hidden="true" /></button>)}
+  </div>;
 }
