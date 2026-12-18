@@ -1,6 +1,7 @@
 import { Link } from "@/src/i18n/navigation";
 import { Heart } from "lucide-react";
 import { ThemeSelect } from "@/components/theme/theme-select";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 type Copy = typeof import("@/messages/en.json").auth;
 
@@ -31,7 +32,7 @@ export function AuthShell({
           <span className="brand-mark"><Heart size={17} fill="currentColor" /></span><span>be happy<span className="wordmark-dot">.</span></span>
         </Link>
         <div className="auth-header-actions">
-          <Link className="language-link" href={mode === "forgot" ? "/forgot-password" : mode === "reset" ? "/reset-password" : `/${mode}`} locale={locale === "en" ? "id" : "en"}>{copy.language}</Link>
+          <LanguageSwitcher locale={locale} href={mode === "forgot" ? "/forgot-password" : mode === "reset" ? "/reset-password" : `/${mode}`} label={copy.languageLabel} englishName={copy.englishName} indonesianName={copy.indonesianName} />
           <ThemeSelect label={copy.themeLabel} systemLabel={copy.themeSystem} lightLabel={copy.themeLight} darkLabel={copy.themeDark} />
         </div>
       </header>

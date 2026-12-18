@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Check, Heart, LockKeyhole, Sparkles } from "lu
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
 import { ThemeSelect } from "@/components/theme/theme-select";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 type Locale = "en" | "id";
 
@@ -10,7 +11,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale: requestedLocale } = await params;
   const locale: Locale = requestedLocale === "id" ? "id" : "en";
   const copy = (locale === "id" ? id : en).landing;
-  const alternateLocale: Locale = locale === "en" ? "id" : "en";
 
   return (
     <main className="landing" lang={locale}>
@@ -20,7 +20,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <span>be happy<span className="wordmark-dot">.</span></span>
         </Link>
         <nav className="top-actions" aria-label={copy.navigation}>
-          <Link className="language-link" href="/" locale={alternateLocale}>{copy.language}</Link>
+          <LanguageSwitcher locale={locale} href="/" label={copy.languageLabel} englishName={copy.englishName} indonesianName={copy.indonesianName} />
           <ThemeSelect label={copy.themeLabel} systemLabel={copy.themeSystem} lightLabel={copy.themeLight} darkLabel={copy.themeDark} />
           <Link className="signin-link" href="/login" locale={locale}>{copy.signin}</Link>
         </nav>

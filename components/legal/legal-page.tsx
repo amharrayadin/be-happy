@@ -1,4 +1,5 @@
 import { Link } from "@/src/i18n/navigation";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 type Locale = "en" | "id";
 type Copy = typeof import("@/messages/en.json").legal;
@@ -32,7 +33,7 @@ export function LegalPage({ locale, copy, kind }: { locale: Locale; copy: Copy; 
       <nav className="legal-links" aria-label={copy.navigation}>
         <Link href="/privacy" locale={locale}>{copy.privacyLink}</Link>
         <Link href="/terms" locale={locale}>{copy.termsLink}</Link>
-        <Link href={kind === "privacy" ? "/privacy" : "/terms"} locale={locale === "en" ? "id" : "en"}>{copy.alternateLanguage}</Link>
+        <LanguageSwitcher locale={locale} href={kind === "privacy" ? "/privacy" : "/terms"} label={copy.languageLabel} englishName={copy.englishName} indonesianName={copy.indonesianName} />
       </nav>
     </article>
   </main>;
