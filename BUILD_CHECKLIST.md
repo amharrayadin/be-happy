@@ -4,10 +4,11 @@ This file is the running project checkpoint. Update it after each milestone so t
 
 ## Current checkpoint
 
-- **Last checkpoint:** Prisma 8 foundation and the first authentication slice.
-- **Current:** Milestone 2 — Authentication is in progress.
-- **Next action:** Configure the real local auth/database environment, review a Prisma migration plan, and finish persistent rate limiting before treating auth as ready.
-- **Verification:** `pnpm typecheck`, `pnpm lint`, and `pnpm build` pass. Prisma omits its URL only during Next's production build phase; runtime uses `DATABASE_URL`. Database migrations, real email delivery, Google OAuth, and sign-in flows have not been run.
+- **Last checkpoint:** Milestones 1–4 implementation slices: localized routes/theme, auth with persistent throttling, envelope encryption, and encrypted notes CRUD.
+- **Current:** Milestones 1–4 implementation is in place; database-dependent verification remains.
+- **Next action:** Configure valid local `DATABASE_URL` and `DIRECT_URL` values, apply the reviewed contract migration locally, then verify auth and notes flows against that database.
+- **Migration plan:** `migrations/app/20261218T0900_initial_auth_notes_rate_limit_notes` was generated from `@empty` and reviewed; it contains additive table, index, and relation operations. It has not been applied.
+- **Verification:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (12 passing unit tests), and `pnpm build` pass. The configured database URLs could not be confirmed as local, so no migration or live auth/notes flow was run.
 
 ## Milestones
 
@@ -18,10 +19,10 @@ This file is the running project checkpoint. Update it after each milestone so t
 - [x] Derive light and dark surface, text, border, and accent tokens.
 - [x] Make the landing page responsive and respect reduced motion.
 - [x] Add English and Indonesian landing copy and a locale switch.
-- [ ] Set up route-based `next-intl` locale handling for the whole app.
+- [x] Set up route-based `next-intl` locale handling for English and Indonesian across public and auth/app pages.
 - [x] Adopt Prisma 8 Postgres contract/runtime APIs; add generated contract types and emit them before production builds.
 - [ ] Verify a live database connection and apply a reviewed local migration.
-- [ ] Add app-wide light/dark/system preference handling.
+- [x] Add app-wide light/dark/system theme selection with `next-themes`.
 
 ### 2. Authentication — in progress
 
@@ -34,26 +35,29 @@ This file is the running project checkpoint. Update it after each milestone so t
 - [x] Decide Google/email account linking behavior: reject automatic linking and show a clear sign-in message.
 - [x] Require email verification and use Resend for verification and password-reset email delivery.
 - [x] Implement expiring, one-time verification and password-reset tokens.
-- [ ] Add persistent rate limiting for login, signup, and password reset.
+- [x] Add persistent fixed-window rate limits for login, signup, and password reset, keyed by secret-hashed email and request address.
 - [ ] Apply and verify auth tables against a local database; do not apply to Supabase/production without explicit authorization.
 - [ ] Add authentication tests with generated fixtures and a Google OAuth mock.
 
 **Implementation note:** Auth.js's stock `@auth/prisma-adapter` uses the older Prisma Client API and does not support this Prisma 8 runtime, so the app now has a narrow custom Auth.js adapter. Credentials use JWT sessions (required by Auth.js Credentials); the Session table remains part of the contract for Auth.js compatibility and future session policy needs.
 
+**Rate-limit note:** The `RateLimit` model was added to the approved Prisma 8 contract. All windows are 15 minutes. Login allows 8 attempts per email and 40 per address; signup allows 5/20; password-reset requests allow 3/20, and reset-token submissions allow 5/20. Keys are HMACed with `AUTH_SECRET`. The migration still needs review and application to a confirmed local database.
+
 ### 3. Encryption module
 
-- [ ] Generate one random 256-bit DEK per user and wrap it with the environment KEK.
-- [ ] Add AES-256-GCM encryption/decryption in `lib/crypto/` only.
-- [ ] Add crypto tests for round trips, unique IVs, wrong keys, and tampering.
-- [ ] Add the master-key placeholder to `.env.example` and document key backup/rotation.
+- [x] Generate one random 256-bit DEK per user and wrap it with the environment KEK.
+- [x] Add AES-256-GCM encryption/decryption in `lib/crypto/` only.
+- [x] Add crypto tests for round trips, unique IVs, wrong keys, and tampering.
+- [x] Add the master-key placeholder to `.env.example` and document key backup/rotation.
 
 ### 4. Notes CRUD
 
-- [ ] Add note validation and encrypted server-side note services.
-- [ ] Assign ISO year/week in WITA at write time.
-- [ ] Implement create, edit (preserving `happenedAt`), and confirmed hard delete.
-- [ ] Add note form, list, cards, edited state, and localized copy.
-- [ ] Verify every note query scopes by the authenticated user.
+- [x] Add note validation and encrypted server-side note services.
+- [x] Assign ISO year/week in WITA at write time.
+- [x] Implement create, edit (preserving `happenedAt`), and confirmed hard delete.
+- [x] Add note form, list, cards, edited state, and localized copy.
+- [x] Scope every note query by the authenticated user.
+- [ ] Add E2E create/edit/delete coverage after a local database is available.
 
 ### 5. Weekly badge and calendar
 

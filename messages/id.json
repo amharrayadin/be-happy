@@ -20,7 +20,11 @@
     "navigation": "Navigasi utama",
     "language": "English",
     "homeAria": "Beranda Be Happy",
-    "footer": "Untuk momen yang ingin terus diingat."
+    "footer": "Untuk momen yang ingin terus diingat.",
+    "themeLabel": "Tema warna",
+    "themeSystem": "Sistem",
+    "themeLight": "Terang",
+    "themeDark": "Gelap"
   },
   "auth": {
     "signupTitle": "Awali minggu dengan lebih hangat.",
@@ -52,6 +56,7 @@
     "checkEmail": "Jika alamat ini dapat didaftarkan, tautan verifikasi akan segera dikirim.",
     "emailUnavailable": "Email belum bisa dikirim. Silakan coba lagi sebentar.",
     "signinFailed": "Data masuk salah atau emailmu belum diverifikasi.",
+    "rateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     "verified": "Emailmu sudah terverifikasi. Kamu bisa masuk sekarang.",
     "linkInvalid": "Tautan verifikasi tidak valid atau sudah kedaluwarsa.",
     "accountLinkRequired": "Email ini sudah memiliki akun. Masuk dengan email dan kata sandimu.",
@@ -64,15 +69,43 @@
     "pending": "Memproses…",
     "verifySubject": "Konfirmasi email Be Happy",
     "verifyMessage": "Konfirmasi alamat emailmu untuk mulai menggunakan Be Happy.",
-    "verifyAction": "Konfirmasi email"
-    ,"resetSubject": "Atur ulang kata sandi Be Happy",
+    "verifyAction": "Konfirmasi email",
+    "resetSubject": "Atur ulang kata sandi Be Happy",
     "resetMessage": "Gunakan tautan pribadi ini untuk membuat kata sandi baru.",
-    "resetAction": "Buat kata sandi baru"
+    "resetAction": "Buat kata sandi baru",
+    "themeLabel": "Tema warna",
+    "themeSystem": "Sistem",
+    "themeLight": "Terang",
+    "themeDark": "Gelap"
   },
   "home": {
     "title": "Hal-hal baikmu punya tempat.",
     "description": "Jurnal pribadimu siap menyimpan momen yang ingin kamu ingat.",
+    "notes": "Catatanmu",
     "signedInAs": "Masuk sebagai",
     "signOut": "Keluar"
+  },
+  "notes": {
+    "kicker": "Ruang kecil untuk hal baik",
+    "title": "Simpan catatan bahagia.",
+    "description": "Tulis momen yang ingin kamu ingat. Kamu bebas menyimpan sebanyak apa pun.",
+    "contentLabel": "Catatanmu",
+    "contentPlaceholder": "Apa yang membuat hari ini terasa lebih cerah?",
+    "tagsLabel": "Tag (opsional)",
+    "tagsPlaceholder": "matahari, teman, hal kecil",
+    "save": "Simpan catatan",
+    "pending": "Menyimpan…",
+    "saved": "Catatanmu tersimpan dengan aman.",
+    "invalid": "Periksa catatan dan tag, lalu coba lagi.",
+    "history": "Catatanmu",
+    "empty": "Catatan bahagiamu yang pertama bisa dimulai di sini.",
+    "edited": "Diedit",
+    "edit": "Edit catatan",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus catatan ini?",
+    "deleteDescription": "Catatan ini akan dihapus secara permanen.",
+    "cancel": "Simpan catatan",
+    "confirmDelete": "Hapus catatan",
+    "backHome": "Kembali ke beranda"
   }
 }

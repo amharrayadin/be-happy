@@ -91,12 +91,16 @@ Run `pnpm typecheck`, `pnpm lint`, and relevant tests before reporting a task as
 
 ```
 app/
-  (auth)/            login, signup, forgot-password, reset-password
-  (app)/             protected routes: home, calendar, notes, profile
+  [locale]/          localized landing, auth, home, calendar, notes, and profile routes
   api/auth/          Auth.js route handler
-  layout.tsx         root layout: providers, fonts, theme, locale
+  verify-email/      email verification route handler
+  globals.css        centralized pastel and semantic theme tokens
+proxy.ts             next-intl locale routing (Next.js 16 proxy convention)
 components/
   ui/                generic UI primitives (buttons, dialogs, badges)
+  auth/              localized authentication forms and layout
+  notes/             note form, card, list, and delete confirmation
+  theme/             app-wide system/light/dark theme controls
   notes/             note form, note card, note list
   calendar/          daily, weekly, monthly, year overview
   home/              home reminder and summary
@@ -114,6 +118,10 @@ src/prisma/
   contract.json        generated; commit after `prisma contract emit`
   contract.d.ts        generated; commit after `prisma contract emit`
   db.ts                Prisma 8 PostgreSQL runtime singleton
+src/i18n/
+  routing.ts           supported locales and prefix policy
+  request.ts           next-intl request config and message loading
+  navigation.ts        locale-aware Link and navigation helpers
 migrations/app/
 tests/
   unit/
@@ -137,6 +145,7 @@ Keep server-only code out of client components. Use `import "server-only"` in fi
 9. **Hash passwords with argon2id** (or bcrypt if argon2 is not available on Vercel). Never store or compare plaintext passwords.
 10. **Do not run destructive DB commands** (`prisma migrate reset`, `DROP`, `TRUNCATE`) against any non-local database. Ask first.
 11. **Do not commit `.env`** or any file containing real keys.
+12. **Rate-limit authentication attempts persistently** for login, signup, and password reset. Hash bucket keys with a server secret; never store raw email or IP values in rate-limit keys.
 
 ---
 
@@ -208,6 +217,8 @@ If a feature is not in `prd.md`, do not build it. Ask first.
 - Keep functions small and named by intent (e.g., `getNotesForWeek`, `encryptNoteContent`).
 - Do not add dependencies without asking. Explain why if you propose one.
 - This app uses Prisma 8 contract/runtime APIs, not `@prisma/client`. Do not introduce `schema.prisma` or the stock `@auth/prisma-adapter`.
+- User-facing pages live under `app/[locale]`; use locale-aware navigation from `src/i18n/navigation.ts` for internal links.
+- Note services are server-only. Note content and tags must pass through `lib/crypto/` before every database write and after every database read.
 - Keep components under about 200 lines. Split when they grow.
 - Comments explain *why*, not *what*.
 

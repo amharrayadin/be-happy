@@ -3,15 +3,18 @@
 import { compare, hash } from "bcryptjs";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/lib/auth/auth";
+import { headers } from "next/headers";
 import { createRawToken, hashToken, sendAuthEmail } from "@/lib/auth/email";
+import { checkAuthRequestLimit } from "@/lib/auth/rate-limit";
 import { db } from "@/src/prisma/db";
 import { credentialsSchema, passwordResetSchema, signupSchema } from "@/lib/validation/auth";
 import { resetUserPassword } from "@/lib/auth/verification";
+import { generateDataKey, wrapDataKey } from "@/lib/crypto";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
 
 export type AuthFormState = {
-  message?: "invalid" | "checkEmail" | "emailUnavailable" | "signinFailed" | "resetSent" | "passwordUpdated" | "resetInvalid";
+  message?: "invalid" | "checkEmail" | "emailUnavailable" | "signinFailed" | "resetSent" | "passwordUpdated" | "resetInvalid" | "rateLimited";
 };
 
 async function sendVerificationEmail(email: string, locale: "en" | "id"): Promise<void> {
@@ -42,6 +45,10 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
   if (!parsed.success) return { message: "invalid" };
 
   const { name, email, password, locale } = parsed.data;
+  if (!(await checkAuthRequestLimit("signup", email, await headers(), 5, 20))) {
+    return { message: "rateLimited" };
+  }
+
   const existing = await db.orm.public.User
     .select("id", "passwordHash", "emailVerified")
     .first({ email });
@@ -60,7 +67,16 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
   }
 
   const passwordHash = await hash(password, 12);
-  await db.orm.public.User.create({ email, name, passwordHash, locale });
+  const dataKey = generateDataKey();
+  const wrappedKey = wrapDataKey(dataKey);
+  try {
+    await db.transaction(async (tx) => {
+      const user = await tx.orm.public.User.create({ email, name, passwordHash, locale });
+      await tx.orm.public.UserKey.create({ userId: user.id, ...wrappedKey });
+    });
+  } finally {
+    dataKey.fill(0);
+  }
 
   try {
     await sendVerificationEmail(email, locale);
@@ -78,8 +94,9 @@ export async function loginAction(_state: AuthFormState, formData: FormData): Pr
   });
   if (!parsed.success) return { message: "invalid" };
 
+  const locale = formData.get("locale") === "id" ? "id" : "en";
   try {
-    await signIn("credentials", { ...parsed.data, redirectTo: "/home" });
+    await signIn("credentials", { ...parsed.data, redirectTo: `/${locale}/home` });
   } catch (error) {
     if (error instanceof AuthError) return { message: "signinFailed" };
     throw error;
@@ -88,17 +105,23 @@ export async function loginAction(_state: AuthFormState, formData: FormData): Pr
   return { message: undefined };
 }
 
-export async function googleLoginAction(): Promise<void> {
-  await signIn("google", { redirectTo: "/home" });
+export async function googleLoginAction(formData: FormData): Promise<void> {
+  const locale = formData.get("locale") === "id" ? "id" : "en";
+  await signIn("google", { redirectTo: `/${locale}/home` });
 }
 
-export async function logoutAction(): Promise<void> {
-  await signOut({ redirectTo: "/login" });
+export async function logoutAction(formData: FormData): Promise<void> {
+  const locale = formData.get("locale") === "id" ? "id" : "en";
+  await signOut({ redirectTo: `/${locale}/login` });
 }
 
 export async function forgotPasswordAction(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = credentialsSchema.pick({ email: true }).safeParse({ email: formData.get("email") });
   if (!parsed.success) return { message: "invalid" };
+
+  if (!(await checkAuthRequestLimit("password-reset", parsed.data.email, await headers(), 3, 20))) {
+    return { message: "resetSent" };
+  }
 
   const user = await db.orm.public.User.select("email", "locale", "passwordHash", "emailVerified")
     .first({ email: parsed.data.email });
@@ -112,7 +135,7 @@ export async function forgotPasswordAction(_state: AuthFormState, formData: Form
     expires: new Date(Date.now() + 30 * 60 * 1000),
   });
 
-  const url = new URL("/reset-password", process.env.AUTH_URL ?? "http://localhost:3000");
+  const url = new URL(`/${locale}/reset-password`, process.env.AUTH_URL ?? "http://localhost:3000");
   url.searchParams.set("email", user.email);
   url.searchParams.set("token", rawToken);
   url.searchParams.set("lang", locale);
@@ -135,6 +158,9 @@ export async function resetPasswordAction(_state: AuthFormState, formData: FormD
   if (!parsed.success) return { message: "invalid" };
 
   const { email, token, password } = parsed.data;
+  if (!(await checkAuthRequestLimit("password-reset", email, await headers(), 5, 20))) {
+    return { message: "resetInvalid" };
+  }
   if (!(await resetUserPassword(email, token, await hash(password, 12)))) return { message: "resetInvalid" };
   return { message: "passwordUpdated" };
 }

@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/src/i18n/navigation";
 import { Heart } from "lucide-react";
+import { ThemeSelect } from "@/components/theme/theme-select";
 
 type Copy = typeof import("@/messages/en.json").auth;
 
@@ -26,10 +27,13 @@ export function AuthShell({
   return (
     <main className="auth-page" lang={locale}>
       <header className="auth-topbar shell">
-        <Link className="wordmark" href={`/?lang=${locale}`} aria-label={copy.home}>
+        <Link className="wordmark" href="/" locale={locale} aria-label={copy.home}>
           <span className="brand-mark"><Heart size={17} fill="currentColor" /></span><span>be happy<span className="wordmark-dot">.</span></span>
         </Link>
-        <a className="language-link" href={`/${mode === "forgot" ? "forgot-password" : mode === "reset" ? "reset-password" : mode}?lang=${locale === "en" ? "id" : "en"}`}>{copy.language}</a>
+        <div className="auth-header-actions">
+          <Link className="language-link" href={mode === "forgot" ? "/forgot-password" : mode === "reset" ? "/reset-password" : `/${mode}`} locale={locale === "en" ? "id" : "en"}>{copy.language}</Link>
+          <ThemeSelect label={copy.themeLabel} systemLabel={copy.themeSystem} lightLabel={copy.themeLight} darkLabel={copy.themeDark} />
+        </div>
       </header>
       <section className="auth-layout shell">
         <div className="auth-aside">
@@ -42,7 +46,7 @@ export function AuthShell({
           <div className="auth-card-heading"><span>{mode === "signup" ? "01" : mode === "login" ? "02" : "03"}</span><span>{mode === "signup" ? copy.signup : mode === "login" ? copy.login : mode === "forgot" ? copy.sendReset : copy.resetPassword}</span></div>
           {noticeText && <p className="auth-message" role="status">{noticeText}</p>}
           {children}
-          <p className="auth-switch">{mode === "signup" ? copy.haveAccount : mode === "login" ? copy.needAccount : copy.haveAccount} <Link href={mode === "signup" ? `/login?lang=${locale}` : mode === "login" ? `/signup?lang=${locale}` : `/login?lang=${locale}`}>{mode === "login" ? copy.signupLink : copy.loginLink}</Link></p>
+          <p className="auth-switch">{mode === "signup" ? copy.haveAccount : mode === "login" ? copy.needAccount : copy.haveAccount} <Link href={mode === "signup" ? "/login" : mode === "login" ? "/signup" : "/login"} locale={locale}>{mode === "login" ? copy.signupLink : copy.loginLink}</Link></p>
         </div>
       </section>
       <footer className="auth-footer shell"><span>© 2026 be happy</span><span>✿</span></footer>

@@ -6,6 +6,7 @@ import { compare } from "bcryptjs";
 import { credentialsSchema } from "@/lib/validation/auth";
 import { prisma8Adapter } from "@/lib/auth/prisma8-adapter";
 import { db } from "@/src/prisma/db";
+import { checkAuthRequestLimit } from "@/lib/auth/rate-limit";
 
 const providers: NextAuthConfig["providers"] = [
   Credentials({
@@ -13,9 +14,18 @@ const providers: NextAuthConfig["providers"] = [
       email: { type: "email" },
       password: { type: "password" },
     },
-    async authorize(credentials) {
+    async authorize(credentials, request) {
       const parsed = credentialsSchema.safeParse(credentials);
       if (!parsed.success) return null;
+
+      const withinLimit = await checkAuthRequestLimit(
+        "login",
+        parsed.data.email,
+        request.headers,
+        8,
+        40,
+      );
+      if (!withinLimit) return null;
 
       const user = await db.orm.public.User
         .select("id", "email", "name", "emailVerified", "passwordHash")

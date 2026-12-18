@@ -1,23 +1,13 @@
-import Link from "next/link";
-import { Suspense } from "react";
+import { Link } from "@/src/i18n/navigation";
 import { ArrowDown, ArrowUpRight, Check, Heart, LockKeyhole, Sparkles } from "lucide-react";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
+import { ThemeSelect } from "@/components/theme/theme-select";
 
 type Locale = "en" | "id";
 
-export default function Home(props: PageProps<"/">) {
-  return (
-    <Suspense fallback={<main className="landing" aria-busy="true" />}>
-      <LandingPage searchParams={props.searchParams} />
-    </Suspense>
-  );
-}
-
-async function LandingPage({
-  searchParams,
-}: Pick<PageProps<"/">, "searchParams">) {
-  const requestedLocale = (await searchParams).lang;
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: requestedLocale } = await params;
   const locale: Locale = requestedLocale === "id" ? "id" : "en";
   const copy = (locale === "id" ? id : en).landing;
   const alternateLocale: Locale = locale === "en" ? "id" : "en";
@@ -25,13 +15,14 @@ async function LandingPage({
   return (
     <main className="landing" lang={locale}>
       <header className="topbar shell">
-        <Link className="wordmark" href={`/?lang=${locale}`} aria-label={copy.homeAria}>
+        <Link className="wordmark" href="/" locale={locale} aria-label={copy.homeAria}>
           <span className="brand-mark"><Heart size={17} fill="currentColor" strokeWidth={1.8} /></span>
           <span>be happy<span className="wordmark-dot">.</span></span>
         </Link>
         <nav className="top-actions" aria-label={copy.navigation}>
-          <a className="language-link" href={`/?lang=${alternateLocale}`}>{copy.language}</a>
-          <a className="signin-link" href={`/login?lang=${locale}`}>{copy.signin}</a>
+          <Link className="language-link" href="/" locale={alternateLocale}>{copy.language}</Link>
+          <ThemeSelect label={copy.themeLabel} systemLabel={copy.themeSystem} lightLabel={copy.themeLight} darkLabel={copy.themeDark} />
+          <Link className="signin-link" href="/login" locale={locale}>{copy.signin}</Link>
         </nav>
       </header>
 
@@ -41,7 +32,7 @@ async function LandingPage({
           <h1>{copy.headline.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
           <p className="hero-intro">{copy.intro}</p>
           <div className="hero-actions" id="get-started">
-            <a className="button button-primary" href={`/signup?lang=${locale}`}>{copy.start}<ArrowUpRight size={17} /></a>
+            <Link className="button button-primary" href="/signup" locale={locale}>{copy.start}<ArrowUpRight size={17} /></Link>
             <span className="no-pressure"><Check size={14} /> {copy.assurance}</span>
           </div>
           <a className="scroll-cue" href="#how-it-feels"><span><ArrowDown size={15} /></span>{copy.today}</a>

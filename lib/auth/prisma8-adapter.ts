@@ -1,6 +1,7 @@
 import "server-only";
 import type { Adapter } from "next-auth/adapters";
 import { db } from "@/src/prisma/db";
+import { generateDataKey, wrapDataKey } from "@/lib/crypto";
 
 const userFields = ["id", "name", "email", "emailVerified", "image"] as const;
 
@@ -14,12 +15,22 @@ function optionalNumber(value: unknown): number | undefined {
 
 export const prisma8Adapter: Adapter = {
   async createUser(user) {
-    return db.orm.public.User.select(...userFields).create({
-      email: user.email.toLowerCase(),
-      emailVerified: user.emailVerified,
-      name: user.name,
-      image: user.image,
-    });
+    const dataKey = generateDataKey();
+    const wrappedKey = wrapDataKey(dataKey);
+    try {
+      return await db.transaction(async (tx) => {
+        const created = await tx.orm.public.User.select(...userFields).create({
+          email: user.email.toLowerCase(),
+          emailVerified: user.emailVerified,
+          name: user.name,
+          image: user.image,
+        });
+        await tx.orm.public.UserKey.create({ userId: created.id, ...wrappedKey });
+        return created;
+      });
+    } finally {
+      dataKey.fill(0);
+    }
   },
 
   async getUser(id) {

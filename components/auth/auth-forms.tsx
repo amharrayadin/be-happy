@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
+import { Link } from "@/src/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { forgotPasswordAction, googleLoginAction, loginAction, resetPasswordAction, signupAction } from "@/lib/auth/actions";
 import type { AuthFormState } from "@/lib/auth/actions";
@@ -33,12 +33,13 @@ export function LoginForm({ locale, copy, googleEnabled }: { locale: "en" | "id"
 
   return (
     <div className="auth-options">
-      {googleEnabled && <form action={googleLoginAction}><button className="button button-google" type="submit">{copy.continueGoogle}<ArrowUpRight size={16} /></button></form>}
+      {googleEnabled && <form action={googleLoginAction}><input type="hidden" name="locale" value={locale} /><button className="button button-google" type="submit">{copy.continueGoogle}<ArrowUpRight size={16} /></button></form>}
       {googleEnabled && <div className="auth-divider"><span />{copy.orEmail}<span /></div>}
       <form action={action} className="auth-form">
+        <input type="hidden" name="locale" value={locale} />
         <label>{copy.email}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <label>{copy.password}<input name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
-        <Link className="forgot-link" href={`/forgot-password?lang=${locale}`}>{copy.forgotPassword}</Link>
+        <Link className="forgot-link" href="/forgot-password" locale={locale}>{copy.forgotPassword}</Link>
         <Message state={state} copy={copy} />
         <button className="button button-primary auth-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? copy.pending : copy.login}<ArrowUpRight size={16} /></button>
       </form>
@@ -65,7 +66,7 @@ export function ResetPasswordForm({ email, token, locale, copy }: { email: strin
       <input type="hidden" name="token" value={token} />
       <label>{copy.password}<input name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} /><span className="field-hint">{copy.passwordHint}</span></label>
       <Message state={state} copy={copy} />
-      {state.message === "passwordUpdated" ? <Link className="button button-primary auth-submit" href={`/login?lang=${locale}`}>{copy.login}</Link> : <button className="button button-primary auth-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? copy.pending : copy.updatePassword}<ArrowUpRight size={16} /></button>}
+      {state.message === "passwordUpdated" ? <Link className="button button-primary auth-submit" href="/login" locale={locale}>{copy.login}</Link> : <button className="button button-primary auth-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? copy.pending : copy.updatePassword}<ArrowUpRight size={16} /></button>}
     </form>
   );
 }

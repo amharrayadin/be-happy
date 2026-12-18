@@ -20,7 +20,11 @@
     "navigation": "Main navigation",
     "language": "Bahasa Indonesia",
     "homeAria": "Be Happy home",
-    "footer": "Made for the moments worth keeping."
+    "footer": "Made for the moments worth keeping.",
+    "themeLabel": "Color theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "auth": {
     "signupTitle": "A softer start to your week.",
@@ -52,6 +56,7 @@
     "checkEmail": "If this address can be registered, we’ll send a verification link shortly.",
     "emailUnavailable": "We couldn’t send the email right now. Please try again shortly.",
     "signinFailed": "Those sign-in details didn’t work, or your email still needs verification.",
+    "rateLimited": "Too many attempts. Please wait a little and try again.",
     "verified": "Your email is verified. You can sign in now.",
     "linkInvalid": "That verification link is invalid or has expired.",
     "accountLinkRequired": "This email already has an account. Sign in with your email and password.",
@@ -64,15 +69,43 @@
     "pending": "Working…",
     "verifySubject": "Verify your Be Happy email",
     "verifyMessage": "Confirm your email address to start using Be Happy.",
-    "verifyAction": "Verify email"
-    ,"resetSubject": "Reset your Be Happy password",
+    "verifyAction": "Verify email",
+    "resetSubject": "Reset your Be Happy password",
     "resetMessage": "Use this private link to choose a new password for your account.",
-    "resetAction": "Choose a new password"
+    "resetAction": "Choose a new password",
+    "themeLabel": "Color theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "home": {
     "title": "Your good things have a home.",
     "description": "Your private journal is ready for the moments you want to keep.",
+    "notes": "Your notes",
     "signedInAs": "Signed in as",
     "signOut": "Sign out"
+  },
+  "notes": {
+    "kicker": "A little space for the good",
+    "title": "Keep a happy note.",
+    "description": "Write down a moment you want to remember. There’s no limit to how many you can keep.",
+    "contentLabel": "Your note",
+    "contentPlaceholder": "What made today a little brighter?",
+    "tagsLabel": "Tags (optional)",
+    "tagsPlaceholder": "sunshine, friends, small wins",
+    "save": "Save this note",
+    "pending": "Saving…",
+    "saved": "Your note is safely saved.",
+    "invalid": "Check your note and tags, then try again.",
+    "history": "Your notes",
+    "empty": "Your first happy note can start here.",
+    "edited": "Edited",
+    "edit": "Edit note",
+    "delete": "Delete",
+    "deleteTitle": "Delete this note?",
+    "deleteDescription": "This note will be permanently removed.",
+    "cancel": "Keep note",
+    "confirmDelete": "Delete note",
+    "backHome": "Back home"
   }
 }

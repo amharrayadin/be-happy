@@ -11,6 +11,8 @@ model User {
   theme         String    @default("system")
   accounts      Account[]
   sessions      Session[]
+  key           UserKey?
+  notes         Note[]
   createdAt     DateTime  @default(now()) @onCreate(now())
   updatedAt     temporal.UpdatedAt
 }
@@ -51,4 +53,43 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model RateLimit {
+  key             String   @id
+  count           Int      @default(0)
+  windowStartedAt DateTime
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+}
+
+model UserKey {
+  id        String   @id @onCreate(uuid(7))
+  userId    String   @unique
+  wrappedDek String
+  kekVersion Int
+  createdAt DateTime @default(now()) @onCreate(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Note {
+  id                  String   @id @onCreate(uuid(7))
+  userId              String
+  isoYear             Int
+  isoWeek             Int
+  happenedAt          DateTime @default(now())
+  contentCiphertext   String
+  contentIv           String
+  contentAuthTag      String
+  tagsCiphertext      String
+  tagsIv              String
+  tagsAuthTag         String
+  editedAt            DateTime?
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isoYear, isoWeek])
+  @@index([userId, happenedAt])
 }

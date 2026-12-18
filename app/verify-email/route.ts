@@ -10,12 +10,12 @@ export async function GET(request: Request) {
     token: url.searchParams.get("token"),
   });
 
-  if (!parsed.success) return NextResponse.redirect(new URL(`/login?lang=${locale}&notice=linkInvalid`, url));
+  if (!parsed.success) return NextResponse.redirect(new URL(`/${locale}/login?notice=linkInvalid`, url));
 
   const { email, token } = parsed.data;
   if (!(await verifyUserEmail(email, token))) {
-    return NextResponse.redirect(new URL(`/login?lang=${locale}&notice=linkInvalid`, url));
+    return NextResponse.redirect(new URL(`/${locale}/login?notice=linkInvalid`, url));
   }
 
-  return NextResponse.redirect(new URL(`/login?lang=${locale}&notice=verified`, url));
+  return NextResponse.redirect(new URL(`/${locale}/login?notice=verified`, url));
 }
