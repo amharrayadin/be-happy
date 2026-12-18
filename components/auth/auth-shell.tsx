@@ -51,7 +51,7 @@ export function AuthShell({
           <p className="auth-switch">{mode === "signup" ? copy.haveAccount : mode === "login" ? copy.needAccount : copy.haveAccount} <Link href={mode === "signup" ? "/login" : mode === "login" ? "/signup" : "/login"} locale={locale}>{mode === "login" ? copy.signupLink : copy.loginLink}</Link></p>
         </div>
       </section>
-      <footer className="auth-footer shell"><span>© 2026 be happy</span><span>✿</span></footer>
+      <footer className="auth-footer shell"><span>© 2026 Ray</span><span>✿</span></footer>
     </main>
   );
 }

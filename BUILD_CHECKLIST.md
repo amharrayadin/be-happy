@@ -35,7 +35,7 @@ This is the running project checkpoint. Update it after each milestone so work c
 - [x] Implement logout and JWT-backed persistent sessions.
 - [x] Add localized login, signup, forgot-password, and reset-password screens.
 - [x] Reject automatic Google/email account linking with a clear sign-in message.
-- [x] Require email verification and use Resend for verification and password-reset email delivery.
+- [x] Auto-verify email/password accounts at signup per developer request; keep Resend for password-reset email delivery.
 - [x] Implement expiring, one-time verification and password-reset tokens.
 - [x] Add persistent fixed-window rate limits for login, signup, and password reset, keyed by secret-hashed email and request address.
 - [x] Apply and verify auth tables against the authorized development database.

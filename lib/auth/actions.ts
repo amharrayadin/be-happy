@@ -5,7 +5,7 @@ import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import { cookies } from "next/headers";
-import { createRawToken, hashToken, sendAuthEmail } from "@/lib/auth/email";
+import { createRawToken, hashToken, logAuthEmailStorageFailure, sendAuthEmail } from "@/lib/auth/email";
 import { checkAuthRequestLimit } from "@/lib/auth/rate-limit";
 import { db } from "@/src/prisma/db";
 import { credentialsSchema, passwordResetSchema, signupSchema } from "@/lib/validation/auth";
@@ -15,26 +15,8 @@ import en from "@/messages/en.json";
 import id from "@/messages/id.json";
 
 export type AuthFormState = {
-  message?: "invalid" | "checkEmail" | "emailUnavailable" | "signinFailed" | "resetSent" | "passwordUpdated" | "resetInvalid" | "rateLimited";
+  message?: "invalid" | "checkEmail" | "accountCreated" | "emailUnavailable" | "signinFailed" | "resetSent" | "passwordUpdated" | "resetInvalid" | "rateLimited";
 };
-
-async function sendVerificationEmail(email: string, locale: "en" | "id"): Promise<void> {
-  const rawToken = createRawToken();
-  await db.orm.public.VerificationToken.create({
-    identifier: `verify:${email}`,
-    token: hashToken(rawToken),
-    expires: new Date(Date.now() + 30 * 60 * 1000),
-  });
-
-  const url = new URL("/verify-email", process.env.AUTH_URL ?? "http://localhost:3000");
-  url.searchParams.set("email", email);
-  url.searchParams.set("token", rawToken);
-  url.searchParams.set("lang", locale);
-
-  const copy = (locale === "id" ? id : en).auth;
-
-  await sendAuthEmail({ to: email, subject: copy.verifySubject, message: copy.verifyMessage, actionLabel: copy.verifyAction, url: url.toString() });
-}
 
 export async function signupAction(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = signupSchema.safeParse({
@@ -57,11 +39,8 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
   if (existing) {
     if (!existing.emailVerified && existing.passwordHash) {
       if (await compare(password, existing.passwordHash)) {
-        try {
-          await sendVerificationEmail(email, locale);
-        } catch {
-          return { message: "emailUnavailable" };
-        }
+        await db.orm.public.User.where({ id: existing.id }).update({ emailVerified: new Date() });
+        return { message: "accountCreated" };
       }
     }
     return { message: "checkEmail" };
@@ -72,20 +51,14 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
   const wrappedKey = wrapDataKey(dataKey);
   try {
     await db.transaction(async (tx) => {
-      const user = await tx.orm.public.User.create({ email, name, passwordHash, locale });
+      const user = await tx.orm.public.User.create({ email, name, passwordHash, locale, emailVerified: new Date() });
       await tx.orm.public.UserKey.create({ userId: user.id, ...wrappedKey });
     });
   } finally {
     dataKey.fill(0);
   }
 
-  try {
-    await sendVerificationEmail(email, locale);
-  } catch {
-    return { message: "emailUnavailable" };
-  }
-
-  return { message: "checkEmail" };
+  return { message: "accountCreated" };
 }
 
 export async function loginAction(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -136,11 +109,16 @@ export async function forgotPasswordAction(_state: AuthFormState, formData: Form
 
   const rawToken = createRawToken();
   const locale = user.locale === "id" ? "id" : "en";
-  await db.orm.public.VerificationToken.create({
-    identifier: `reset:${user.email}`,
-    token: hashToken(rawToken),
-    expires: new Date(Date.now() + 30 * 60 * 1000),
-  });
+  try {
+    await db.orm.public.VerificationToken.create({
+      identifier: `reset:${user.email}`,
+      token: hashToken(rawToken),
+      expires: new Date(Date.now() + 30 * 60 * 1000),
+    });
+  } catch (error) {
+    logAuthEmailStorageFailure(error);
+    throw error;
+  }
 
   const url = new URL(`/${locale}/reset-password`, process.env.AUTH_URL ?? "http://localhost:3000");
   url.searchParams.set("email", user.email);
