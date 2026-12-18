@@ -185,15 +185,27 @@ importers:
 
   .:
     dependencies:
-      '@auth/prisma-adapter':
-        specifier: ^2.11.3
-        version: 2.11.3(@prisma/client@7.10.1(prisma@8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7))(typescript@5.9.3))
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@prisma/client':
-        specifier: ^7.10.1
-        version: 7.10.1(prisma@8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7))(typescript@5.9.3)
+      '@prisma/orm-family-sql':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(@prisma/orm-toolchain@8.0.0-rc.28(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(magicast@0.5.5)(typescript@5.9.3))(typescript@5.9.3)
+      '@prisma/orm-framework':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(typescript@5.9.3)
+      '@prisma/orm-postgres':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(d8572bad586284acc3be450c566fe1e5)
+      '@prisma/orm-target-postgres':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(@prisma/orm-family-sql@8.0.0-rc.28(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(@prisma/orm-toolchain@8.0.0-rc.28(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(magicast@0.5.5)(typescript@5.9.3))(typescript@5.9.3))(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(@prisma/orm-toolchain@8.0.0-rc.28(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(magicast@0.5.5)(typescript@5.9.3))(@types/pg@8.23.1)(pg@8.23.1)(temporal-polyfill@1.0.9)(typescript@5.9.3)
+      '@prisma/orm-toolchain':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@5.9.3))(magicast@0.5.5)(typescript@5.9.3)
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -209,6 +221,9 @@ importers:
       date-fns-tz:
         specifier: ^3.2.0
         version: 3.2.0(date-fns@4.4.0)
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
       lucide-react:
         specifier: ^1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -224,6 +239,9 @@ importers:
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -236,6 +254,9 @@ importers:
       shadcn:
         specifier: ^4.24.1
         version: 4.24.1(supports-color@7.2.0)
+      temporal-polyfill:
+        specifier: ^1.0.9
+        version: 1.0.9
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
@@ -345,11 +366,6 @@ packages:
         optional: true
       nodemailer:
         optional: true
-
-  '@auth/prisma-adapter@2.11.3':
-    resolution: {integrity: sha512-jZbpVAO6PTc9zNtdTWc0RLWG8qap4iMc54/3oWaWbuKdj92wHxzPrs3HivWB2mB9975GPW0l3YM/wFUWiUlTlg==}
-    peerDependencies:
-      '@prisma/client': '>=2.26.0 || >=3 || >=4 || >=5 || >=6'
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -1324,21 +1340,6 @@ packages:
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@prisma/management-api-sdk': ^1.55.0
-
-  '@prisma/client-runtime-utils@7.10.1':
-    resolution: {integrity: sha512-AzoATVIgmO3lcZfM443+9SI7+cyLMW2+Psw4op8WQHpHvHCX//CKxv8fwhiL0yGWF8DjdQrFewxrZo5McBdB8g==}
-
-  '@prisma/client@7.10.1':
-    resolution: {integrity: sha512-5tgAbFGh//zVOC6WPNVgziOErJHYkUE+wmqCwbIyq6IrTXUYtv9y2iBFGh/Owo99Mx0+cr0j1FOrxkYBMuyhaQ==}
-    engines: {node: ^20.19 || ^22.12 || >=24.0}
-    peerDependencies:
-      prisma: '*'
-      typescript: '>=5.4.0'
-    peerDependenciesMeta:
-      prisma:
-        optional: true
-      typescript:
-        optional: true
 
   '@prisma/composer-cli@0.43.0':
     resolution: {integrity: sha512-Gmwuz44OeXBObg8xRs/7oW8e/cchhSWgNcO/eoNrR/QJcW9D9DmWtRtLVMRI1o47X86TBeckYEzRtNGg/0bYGw==}
@@ -2949,6 +2950,11 @@ packages:
   dotenv@17.4.2:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
+
+  dotenv@18.0.10:
+    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
+    engines: {node: '>=12'}
+    hasBin: true
 
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
@@ -5283,15 +5289,6 @@ snapshots:
       preact: 10.24.3
       preact-render-to-string: 6.5.11(preact@10.24.3)
 
-  '@auth/prisma-adapter@2.11.3(@prisma/client@7.10.1(prisma@8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7))(typescript@5.9.3))':
-    dependencies:
-      '@auth/core': 0.41.3
-      '@prisma/client': 7.10.1(prisma@8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7))(typescript@5.9.3)
-    transitivePeerDependencies:
-      - '@simplewebauthn/browser'
-      - '@simplewebauthn/server'
-      - nodemailer
-
   '@babel/code-frame@7.29.20':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.20
@@ -6174,15 +6171,6 @@ snapshots:
       string-width: 8.3.0
     transitivePeerDependencies:
       - magicast
-
-  '@prisma/client-runtime-utils@7.10.1': {}
-
-  '@prisma/client@7.10.1(prisma@8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7))(typescript@5.9.3)':
-    dependencies:
-      '@prisma/client-runtime-utils': 7.10.1
-    optionalDependencies:
-      prisma: 8.0.0-rc.43(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@20.19.43)(@types/pg@8.23.1)(@types/react@19.3.4)(@vercel/nft@1.11.23(supports-color@7.2.0))(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@5.9.3)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7)
-      typescript: 5.9.3
 
   '@prisma/composer-cli@0.43.0(@effect/platform-bun@4.1.4(effect@4.1.4))(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.3)(zod@4.6.7)':
     dependencies:
@@ -7615,6 +7603,8 @@ snapshots:
   dotenv@16.6.1: {}
 
   dotenv@17.4.2: {}
+
+  dotenv@18.0.10: {}
 
   dts-resolver@3.0.0: {}
 

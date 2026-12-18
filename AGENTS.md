@@ -53,8 +53,8 @@ Be Happy is a responsive web app where users write unlimited short "happy notes"
 
 - **Framework:** Next.js (App Router) with TypeScript, strict mode on
 - **Styling:** Tailwind CSS. Pastel theme tokens are defined in one place (see Section 6)
-- **Auth:** Auth.js (NextAuth) with Credentials (email/password) and Google providers, using the Prisma adapter
-- **ORM:** Prisma
+- **Auth:** Auth.js (NextAuth) with Credentials (email/password) and Google providers. The stock `@auth/prisma-adapter` targets Prisma Client's older API; use the project adapter over Prisma 8.
+- **ORM:** Prisma 8 contracts with the PostgreSQL runtime (`@prisma/orm-postgres`)
 - **Database:** Supabase Postgres
 - **Validation:** Zod
 - **i18n:** next-intl
@@ -77,9 +77,10 @@ pnpm lint                 # lint
 pnpm typecheck            # tsc --noEmit (must pass)
 pnpm test                 # Vitest unit tests
 pnpm test:e2e             # Playwright E2E tests
-pnpm prisma migrate dev   # create and apply a migration (local only)
-pnpm prisma generate      # regenerate client after schema changes
-pnpm prisma studio        # inspect local DB (never paste real data in chat)
+pnpm prisma contract emit # regenerate contract artifacts after contract changes
+pnpm prisma migration plan # plan a reviewed Prisma 8 migration
+pnpm prisma db migrate    # apply an approved migration (local only unless explicitly approved)
+pnpm prisma db verify     # verify database against the contract
 ```
 
 Run `pnpm typecheck`, `pnpm lint`, and relevant tests before reporting a task as done.
@@ -102,22 +103,24 @@ components/
 lib/
   auth/              Auth.js config and session helpers
   crypto/            encryption module (ONLY place that encrypts or decrypts)
-  db/                Prisma client singleton
   week/              ISO week and WITA helpers
   validation/        Zod schemas
   notes/             note service functions (server-side)
 messages/
   en.json
   id.json
-prisma/
-  schema.prisma
-  migrations/
+src/prisma/
+  contract.prisma      Prisma 8 contract source
+  contract.json        generated; commit after `prisma contract emit`
+  contract.d.ts        generated; commit after `prisma contract emit`
+  db.ts                Prisma 8 PostgreSQL runtime singleton
+migrations/app/
 tests/
   unit/
   e2e/
 ```
 
-Keep server-only code out of client components. Use `import "server-only"` in files that must not reach the browser (`lib/crypto`, `lib/db`, `lib/auth`).
+Keep server-only code out of client components. Use `import "server-only"` in files that must not reach the browser (`lib/crypto`, `src/prisma`, `lib/auth`).
 
 ---
 
@@ -175,11 +178,12 @@ Keep server-only code out of client components. Use `import "server-only"` in fi
 
 ## 9. Data model rules
 
-- The schema is in `prisma/schema.prisma`. Summary is in `prd.md` Section 8.
+- The schema contract is `src/prisma/contract.prisma`. Emit `contract.json` and `contract.d.ts` with `pnpm prisma contract emit`; never hand-edit generated artifacts.
 - Badge counts come from `COUNT(*)` on `(userId, isoYear, isoWeek)`. Do not add a separate counter column.
 - Tags are stored as an encrypted JSON array. Do not add plaintext tag columns.
-- Use Prisma migrations for every schema change. Name them descriptively (e.g., `add_note_iso_week_index`).
-- Do not edit existing migration files after they are applied. Create a new migration instead.
+- Use reviewed Prisma 8 migration plans for schema changes.
+- Do not update or migrate a non-local database without explicit authorization. Never reset or drop a database.
+- Prisma 8 has no Next.js build plugin. The `prebuild` script emits contract artifacts for production builds; after contract edits during development, run `pnpm prisma contract emit`.
 
 ---
 
@@ -203,6 +207,7 @@ If a feature is not in `prd.md`, do not build it. Ask first.
 - Use server actions or route handlers for mutations. Validate with Zod first.
 - Keep functions small and named by intent (e.g., `getNotesForWeek`, `encryptNoteContent`).
 - Do not add dependencies without asking. Explain why if you propose one.
+- This app uses Prisma 8 contract/runtime APIs, not `@prisma/client`. Do not introduce `schema.prisma` or the stock `@auth/prisma-adapter`.
 - Keep components under about 200 lines. Split when they grow.
 - Comments explain *why*, not *what*.
 
