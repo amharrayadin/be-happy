@@ -36,6 +36,67 @@ export function getWitaDayBounds(day: string): { start: Date; end: Date } {
   };
 }
 
+export function addWitaCalendarDays(day: string, amount: number): string {
+  const parsed = new Date(`${day}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) {
+    throw new Error("Day is invalid.");
+  }
+  parsed.setUTCDate(parsed.getUTCDate() + amount);
+  return parsed.toISOString().slice(0, 10);
+}
+
+function firstIsoMonday(isoYear: number): Date {
+  const januaryFourth = new Date(Date.UTC(isoYear, 0, 4));
+  const weekday = januaryFourth.getUTCDay() || 7;
+  januaryFourth.setUTCDate(januaryFourth.getUTCDate() - weekday + 1);
+  return januaryFourth;
+}
+
+export function getIsoWeeksInYear(isoYear: number): number {
+  const start = firstIsoMonday(isoYear).getTime();
+  const nextStart = firstIsoMonday(isoYear + 1).getTime();
+  return (nextStart - start) / WEEK_MS;
+}
+
+export function getWitaIsoWeekBounds(isoYear: number, isoWeek: number): { start: Date; end: Date } {
+  const weeksInYear = getIsoWeeksInYear(isoYear);
+  if (!Number.isInteger(isoYear) || !Number.isInteger(isoWeek) || isoWeek < 1 || isoWeek > weeksInYear) {
+    throw new Error("ISO week is invalid.");
+  }
+  const firstMonday = firstIsoMonday(isoYear);
+  firstMonday.setUTCDate(firstMonday.getUTCDate() + (isoWeek - 1) * 7);
+  const monday = firstMonday.toISOString().slice(0, 10);
+  const followingMonday = addWitaCalendarDays(monday, 7);
+  return {
+    start: getWitaDayBounds(monday).start,
+    end: getWitaDayBounds(followingMonday).start,
+  };
+}
+
+export function getWitaMonthBounds(year: number, month: number): { start: Date; end: Date } {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    throw new Error("Month is invalid.");
+  }
+  const firstDay = new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10);
+  const nextMonth = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  return {
+    start: getWitaDayBounds(firstDay).start,
+    end: getWitaDayBounds(nextMonth).start,
+  };
+}
+
+export function getDaysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+export function getIsoWeekday(day: string): number {
+  const parsed = new Date(`${day}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) {
+    throw new Error("Day is invalid.");
+  }
+  return parsed.getUTCDay() || 7;
+}
+
 export function formatWitaDate(instant: Date, format = "PPp", locale: "en" | "id" = "en"): string {
   return formatInTimeZone(instant, WITA_TIME_ZONE, format, { locale: locale === "id" ? indonesian : enUS });
 }

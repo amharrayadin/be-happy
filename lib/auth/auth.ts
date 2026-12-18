@@ -2,6 +2,7 @@ import "server-only";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { cookies } from "next/headers";
 import { compare } from "bcryptjs";
 import { credentialsSchema } from "@/lib/validation/auth";
 import { prisma8Adapter } from "@/lib/auth/prisma8-adapter";
@@ -63,6 +64,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user && token.sub) session.user.id = token.sub;
       return session;
+    },
+  },
+  events: {
+    async signIn({ user }) {
+      if (!user.id) return;
+      const preferences = await db.orm.public.User.select("locale", "theme").first({ id: user.id });
+      if (!preferences) return;
+      const cookieStore = await cookies();
+      cookieStore.set("NEXT_LOCALE", preferences.locale === "id" ? "id" : "en", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+      const theme = preferences.theme === "light" || preferences.theme === "dark" ? preferences.theme : "system";
+      cookieStore.set("be-happy-theme", theme, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     },
   },
 });

@@ -38,14 +38,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <a className="scroll-cue" href="#how-it-feels"><span><ArrowDown size={15} /></span>{copy.today}</a>
         </div>
 
-        <div className="preview-stage" aria-label={copy.previewLabel}>
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="sun-shape" />
-          <div className="floaty floaty-heart"><Heart size={21} fill="currentColor" /></div>
-          <div className="floaty floaty-sparkle"><Sparkles size={20} /></div>
+        <div className="preview-stage" role="img" aria-label={copy.previewLabel}>
+          <div className="orbit orbit-one" aria-hidden="true" />
+          <div className="orbit orbit-two" aria-hidden="true" />
+          <div className="sun-shape" aria-hidden="true" />
+          <div className="floaty floaty-heart" aria-hidden="true"><Heart size={21} fill="currentColor" /></div>
+          <div className="floaty floaty-sparkle" aria-hidden="true"><Sparkles size={20} /></div>
           <div className="journal-card">
-            <div className="journal-topline"><span className="mini-brand"><Heart size={12} fill="currentColor" /></span><span>be happy</span><span className="journal-dots">•••</span></div>
+            <div className="journal-topline"><span className="mini-brand"><Heart size={12} fill="currentColor" /></span><span>be happy</span><span className="journal-dots" aria-hidden="true">•••</span></div>
             <div className="journal-label">{copy.previewLabel}</div>
             <div className="journal-week">{copy.week}</div>
             <div className="note-count"><span className="count-icon"><Sparkles size={15} /></span><span>{copy.count}</span><span className="count-decoration">✳</span></div>
@@ -59,9 +59,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </div>
             <div className="week-strip" aria-hidden="true">
-              {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={`${day}-${index}`} className={index < 3 ? "day-filled" : ""}>{day}</span>)}
+              {copy.weekdays.map((day, index) => <span key={`${day}-${index}`} className={index < 3 ? "day-filled" : ""}>{day}</span>)}
             </div>
-            <div className="card-footer"><span>✿</span><span>little things count</span><span>✿</span></div>
+            <div className="card-footer"><span aria-hidden="true">✿</span><span>{copy.cardFooter}</span><span aria-hidden="true">✿</span></div>
           </div>
           <div className="stage-caption"><span className="caption-line" />{copy.previewLabel}<span className="caption-line" /></div>
         </div>
@@ -72,7 +72,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="feature-card feature-weekly"><span className="feature-icon"><Sparkles size={18} /></span><div><h2>{copy.weekly}</h2><p>{copy.weeklyBody}</p></div><span className="feature-number">02</span></div>
       </section>
 
-      <footer className="footer shell"><span>© 2026 be happy</span><span>{copy.footer}</span><span className="footer-flower">✿</span></footer>
+      <footer className="footer shell"><span>{copy.copyright}</span><span>{copy.footer}</span><nav className="footer-legal" aria-label={copy.navigation}><Link href="/privacy" locale={locale}>{copy.privacyLink}</Link><Link href="/terms" locale={locale}>{copy.termsLink}</Link></nav><span className="footer-flower" aria-hidden="true">✿</span></footer>
     </main>
   );
 }

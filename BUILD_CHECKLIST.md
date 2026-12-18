@@ -1,97 +1,104 @@
 # Be Happy build checklist
 
-This file is the running project checkpoint. Update it after each milestone so the next session can resume from the same state.
+This is the running project checkpoint. Update it after each milestone so work can resume from the same state.
 
 ## Current checkpoint
 
-- **Last checkpoint:** Milestones 1–4 implementation slices: localized routes/theme, auth with persistent throttling, envelope encryption, and encrypted notes CRUD.
-- **Current:** Milestones 1–4 implementation is in place; database-dependent verification remains.
-- **Next action:** Configure valid local `DATABASE_URL` and `DIRECT_URL` values, apply the reviewed contract migration locally, then verify auth and notes flows against that database.
-- **Migration plan:** `migrations/app/20261218T0900_initial_auth_notes_rate_limit_notes` was generated from `@empty` and reviewed; it contains additive table, index, and relation operations. It has not been applied.
-- **Verification:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (12 passing unit tests), and `pnpm build` pass. The configured database URLs could not be confirmed as local, so no migration or live auth/notes flow was run.
+- **Last checkpoint:** Milestones 1–9 implemented; the development Supabase migration is applied and verified.
+- **Current:** All planned MVP implementation phases are built.
+- **Next action:** When ready, run the deferred automated and manual QA, complete provider-specific setup, and review the operator details in the public legal pages.
+- **Database:** `migrations/app/20261218T0900_initial_auth_notes_rate_limit_notes` is applied to the authorized development database. `pnpm prisma db verify` previously confirmed its schema and contract signature match. No schema changes were needed for Milestones 6–9.
+- **Latest verification:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (14 tests), and `pnpm build` pass. The initial build caught a request-time clock read on a static route; the footer now uses static localized copy and the build passes.
+- **Deferred QA:** There is no `tests/e2e` directory or `test:e2e` script yet. Auth E2E with generated fixtures and Google mock; note CRUD E2E; both-language and both-theme flows; manual 375px, 768px, and 1280px viewport, keyboard, and screen-reader checks; production email/OAuth and release verification remain pending.
+- **Launch-specific:** Configure production Vercel/Supabase/Google/Resend settings, provide an operator contact channel, and review the included policy copy for the actual deployment.
 
 ## Milestones
 
-### 1. Foundation — in progress
+### 1. Foundation — complete
 
 - [x] Replace the default starter page with the Be Happy landing page.
-- [x] Add the approved brand colors (`#FFEFD2`, `#6AB0AF`, `#F5A89A`, `#FFF2A5`) as central theme tokens.
-- [x] Derive light and dark surface, text, border, and accent tokens.
+- [x] Add approved brand colors (`#FFEFD2`, `#6AB0AF`, `#F5A89A`, `#FFF2A5`) as central theme tokens and derive light/dark semantic colors.
 - [x] Make the landing page responsive and respect reduced motion.
-- [x] Add English and Indonesian landing copy and a locale switch.
-- [x] Set up route-based `next-intl` locale handling for English and Indonesian across public and auth/app pages.
-- [x] Adopt Prisma 8 Postgres contract/runtime APIs; add generated contract types and emit them before production builds.
-- [ ] Verify a live database connection and apply a reviewed local migration.
+- [x] Add English and Indonesian landing copy and locale switching.
+- [x] Set up route-based `next-intl` locale handling for public, auth, and app pages.
+- [x] Adopt Prisma 8 Postgres contract/runtime APIs and emit generated contract artifacts before production builds.
+- [x] Verify a live database connection and apply the reviewed development migration.
 - [x] Add app-wide light/dark/system theme selection with `next-themes`.
 
-### 2. Authentication — in progress
+### 2. Authentication — implementation complete; E2E coverage pending
 
-- [x] Create the User, Account, Session, and VerificationToken contract models.
+- [x] Create User, Account, Session, and VerificationToken contract models.
 - [x] Add Auth.js with a custom adapter over Prisma 8 and protected-session helpers.
 - [x] Implement email/password signup and login with bcrypt hashes.
-- [x] Configure Google OAuth signup/login; runtime use still needs valid Google credentials and a migrated database.
+- [x] Configure Google OAuth signup/login; runtime requires valid Google credentials.
 - [x] Implement logout and JWT-backed persistent sessions.
 - [x] Add localized login, signup, forgot-password, and reset-password screens.
-- [x] Decide Google/email account linking behavior: reject automatic linking and show a clear sign-in message.
+- [x] Reject automatic Google/email account linking with a clear sign-in message.
 - [x] Require email verification and use Resend for verification and password-reset email delivery.
 - [x] Implement expiring, one-time verification and password-reset tokens.
 - [x] Add persistent fixed-window rate limits for login, signup, and password reset, keyed by secret-hashed email and request address.
-- [ ] Apply and verify auth tables against a local database; do not apply to Supabase/production without explicit authorization.
-- [ ] Add authentication tests with generated fixtures and a Google OAuth mock.
+- [x] Apply and verify auth tables against the authorized development database.
+- [ ] Add authentication E2E tests with generated fixtures and a Google OAuth mock.
 
-**Implementation note:** Auth.js's stock `@auth/prisma-adapter` uses the older Prisma Client API and does not support this Prisma 8 runtime, so the app now has a narrow custom Auth.js adapter. Credentials use JWT sessions (required by Auth.js Credentials); the Session table remains part of the contract for Auth.js compatibility and future session policy needs.
+**Implementation note:** The stock `@auth/prisma-adapter` targets the older Prisma Client API, so the project uses a narrow custom Auth.js adapter. Credentials use JWT sessions; the Session table remains in the contract for compatibility and future session policy needs.
 
-**Rate-limit note:** The `RateLimit` model was added to the approved Prisma 8 contract. All windows are 15 minutes. Login allows 8 attempts per email and 40 per address; signup allows 5/20; password-reset requests allow 3/20, and reset-token submissions allow 5/20. Keys are HMACed with `AUTH_SECRET`. The migration still needs review and application to a confirmed local database.
+**Rate-limit note:** Login limits are 8 attempts per email and 40 per address; signup limits are 5/20; reset requests and token submissions are 3/20 and 5/20. Windows are 15 minutes, and keys are HMACed with `AUTH_SECRET`.
 
-### 3. Encryption module
+### 3. Encryption module — complete
 
-- [x] Generate one random 256-bit DEK per user and wrap it with the environment KEK.
+- [x] Generate a random 256-bit DEK per user and wrap it with the environment KEK.
 - [x] Add AES-256-GCM encryption/decryption in `lib/crypto/` only.
 - [x] Add crypto tests for round trips, unique IVs, wrong keys, and tampering.
-- [x] Add the master-key placeholder to `.env.example` and document key backup/rotation.
+- [x] Document master-key backup and rotation and add its placeholder to `.env.example`.
 
-### 4. Notes CRUD
+### 4. Notes CRUD — implementation complete; E2E coverage pending
 
 - [x] Add note validation and encrypted server-side note services.
 - [x] Assign ISO year/week in WITA at write time.
 - [x] Implement create, edit (preserving `happenedAt`), and confirmed hard delete.
-- [x] Add note form, list, cards, edited state, and localized copy.
+- [x] Add localized note form, list, cards, and edited state.
 - [x] Scope every note query by the authenticated user.
-- [ ] Add E2E create/edit/delete coverage after a local database is available.
+- [ ] Add E2E create/edit/delete coverage with generated fixtures.
 
-### 5. Weekly badge and calendar
+### 5. Weekly badge and calendar — complete
 
-- [ ] Implement and test WITA ISO-week helpers, including week 53 and Sunday/Monday boundaries.
-- [ ] Add daily, weekly, monthly, and year overview views.
-- [ ] Derive badge counts from note rows; do not persist counters.
-- [ ] Add calendar navigation across all years and localized date labels.
+- [x] Implement and test WITA ISO-week helpers, including week 53 and Sunday/Monday boundaries.
+- [x] Add daily, weekly, monthly, and year overview views.
+- [x] Derive badge counts from note rows; do not persist counters.
+- [x] Add calendar navigation across years and localized date labels.
 
-### 6. Home page
+### 6. Home page — complete
 
-- [ ] Show the gentle reminder when the current WITA week has no notes.
-- [ ] Show the count, latest-note preview, and quick-add action when notes exist.
-- [ ] Add localized copy and verify note previews are decrypted only on the server.
+- [x] Show a gentle reminder when the current WITA week has no notes.
+- [x] Show the current-week count, latest-note preview, and quick-add path when notes exist.
+- [x] Localize the home states in English and Indonesian; decrypt only the latest preview on the server.
 
-### 7. Profile and settings
+### 7. Profile and settings — complete
 
-- [ ] Edit display name and email-account password.
-- [ ] Persist language and theme preferences across devices.
-- [ ] Implement account deletion covering user, sessions, keys, and notes.
-- [ ] Add localized screens and confirmation states.
+- [x] Edit display name and email-account password.
+- [x] Persist language and theme preferences; apply saved preferences on credentials login and save changes from Profile.
+- [x] Delete the authenticated account after email confirmation; User relations cascade to sessions, keys, accounts, and notes.
+- [x] Add localized profile controls and confirmation state.
 
-### 8. Polish and accessibility
+### 8. Polish and accessibility — implementation complete; manual QA pending
 
-- [ ] Check light and dark themes and WCAG AA contrast.
-- [ ] Check 375px, 768px, and 1280px layouts and 44px touch targets.
-- [ ] Check keyboard navigation, focus states, and reduced-motion behavior.
-- [ ] Add subtle interactions that match the product brief.
+- [x] Centralize pastel and semantic colors; set separate foreground colors for light/dark primary and danger actions.
+- [x] Add keyboard-visible focus styling for links, buttons, inputs, selects, and disclosure controls.
+- [x] Use native modal dialogs for note and account deletion, including Escape handling and focus return.
+- [x] Add a subtle 240ms badge pop-in and preserve reduced-motion behavior.
+- [x] Add mobile and tablet layout adjustments for the landing page, home navigation, profile, legal pages, and calendar controls.
+- [ ] Manually check WCAG contrast, keyboard/screen-reader behavior, and 375px, 768px, and 1280px layouts.
 
-### 9. Launch preparation
+Contrast calculations for the main text/action pairs: light primary 4.78:1; dark primary 8.16:1; light muted text 4.58:1; dark muted text 8.57:1; light delete action 5.58:1; dark delete action 6.04:1. Manual review remains pending.
 
-- [ ] Add privacy and terms pages.
-- [ ] Document production environment variables and master-key backup.
-- [ ] Verify production build, typecheck, lint, unit tests, and E2E flows.
-- [ ] Review deployment configuration and public signup readiness.
+### 9. Launch preparation — implementation complete; deployment review pending
+
+- [x] Add English and Indonesian privacy and terms pages linked from the public landing page.
+- [x] Document production environment variables, database separation, OAuth/email setup, and master-key backup in README and `docs/production-launch.md`.
+- [x] Keep `.env.example` limited to placeholders; no real credentials are included.
+- [ ] Review policy text, publish an operator contact channel, and complete the production release checklist after provider setup.
+- [x] Run production build, typecheck, lint, and unit tests; all pass (14 unit tests).
+- [ ] Add and run E2E flows when QA resumes.
 
 ## Decisions still open in the PRD
 

@@ -26,7 +26,10 @@ async function NotesContent({ params }: { params: Promise<{ locale: string }> })
     <main className="notes-page">
       <header className="notes-header shell">
         <Link className="wordmark" href="/home" locale={locale}><span className="brand-mark">♥</span><span>be happy<span className="wordmark-dot">.</span></span></Link>
-        <Link className="notes-back" href="/home" locale={locale}>{copy.backHome}</Link>
+        <nav className="notes-header-links" aria-label={copy.history}>
+          <Link className="notes-back" href="/calendar" locale={locale}>{messages.home.calendar}</Link>
+          <Link className="notes-back" href="/home" locale={locale}>{copy.backHome}</Link>
+        </nav>
       </header>
       <div className="notes-layout shell">
         <section className="notes-composer">

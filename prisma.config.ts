@@ -12,7 +12,7 @@ export default definePrismaConfig({
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
     db: {
-      connection: process.env['DATABASE_URL']!,
+      connection: process.env['DIRECT_URL']!,
     },
   }),
 });

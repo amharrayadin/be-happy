@@ -49,7 +49,7 @@ This project uses Next.js. Prisma 8 has no Next.js contract-emission plugin, so 
 
 ## Configuration
 
-[`prisma.config.ts`](prisma.config.ts) tells the CLI where your contract lives and how to connect to your database. It loads `.env.local` first, then `.env` without overwriting existing values:
+[`prisma.config.ts`](prisma.config.ts) tells the CLI where your contract lives and how to connect to your database. It loads `.env.local` first, then `.env` without overwriting existing values. Prisma CLI migrations use `DIRECT_URL`; the application runtime uses the pooled `DATABASE_URL`:
 
 ```typescript
 import 'dotenv/config';
@@ -63,15 +63,16 @@ export default definePrismaConfig({
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
     db: {
-      connection: process.env['DATABASE_URL']!,
+      connection: process.env['DIRECT_URL']!,
     },
   }),
 });
 ```
 
-Notice the `DATABASE_URL` above? It's defined in your [`.env`](./.env) file:
+Notice the `DIRECT_URL` above? It's defined in your `.env.local` file for migrations. The application runtime reads `DATABASE_URL` from the same file:
 
 ```env
+DIRECT_URL="postgresql://user:password@localhost:5432/mydb"
 DATABASE_URL="postgresql://user:password@localhost:5432/mydb"
 ```
 

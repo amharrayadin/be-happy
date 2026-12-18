@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+import { saveThemePreferenceAction } from "@/lib/profile/actions";
 
 const subscribeToNothing = () => () => {};
 const getMountedSnapshot = () => true;
@@ -12,14 +13,20 @@ export function ThemeSelect({
   systemLabel,
   lightLabel,
   darkLabel,
+  initialTheme,
 }: {
   label: string;
   systemLabel: string;
   lightLabel: string;
   darkLabel: string;
+  initialTheme?: "system" | "light" | "dark";
 }) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribeToNothing, getMountedSnapshot, getServerSnapshot);
+
+  useEffect(() => {
+    if (initialTheme) setTheme(initialTheme);
+  }, [initialTheme, setTheme]);
 
   return (
     <label className="theme-select-label">
@@ -28,7 +35,11 @@ export function ThemeSelect({
         className="theme-select"
         aria-label={label}
         value={mounted ? theme ?? "system" : "system"}
-        onChange={(event) => setTheme(event.target.value)}
+        onChange={(event) => {
+          const value = event.target.value;
+          setTheme(value);
+          void saveThemePreferenceAction(value);
+        }}
       >
         <option value="system">{systemLabel}</option>
         <option value="light">{lightLabel}</option>

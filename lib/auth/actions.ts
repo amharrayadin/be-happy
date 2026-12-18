@@ -4,6 +4,7 @@ import { compare, hash } from "bcryptjs";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/lib/auth/auth";
 import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { createRawToken, hashToken, sendAuthEmail } from "@/lib/auth/email";
 import { checkAuthRequestLimit } from "@/lib/auth/rate-limit";
 import { db } from "@/src/prisma/db";
@@ -94,7 +95,13 @@ export async function loginAction(_state: AuthFormState, formData: FormData): Pr
   });
   if (!parsed.success) return { message: "invalid" };
 
-  const locale = formData.get("locale") === "id" ? "id" : "en";
+  const preference = await db.orm.public.User.select("locale", "theme").first({ email: parsed.data.email });
+  const locale = preference?.locale === "id" ? "id" : formData.get("locale") === "id" ? "id" : "en";
+  const cookieStore = await cookies();
+  cookieStore.set("NEXT_LOCALE", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  if (preference?.theme === "light" || preference?.theme === "dark" || preference?.theme === "system") {
+    cookieStore.set("be-happy-theme", preference.theme, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  }
   try {
     await signIn("credentials", { ...parsed.data, redirectTo: `/${locale}/home` });
   } catch (error) {
