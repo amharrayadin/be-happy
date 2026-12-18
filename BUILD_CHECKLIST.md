@@ -7,6 +7,7 @@ This is the running project checkpoint. Update it after each milestone so work c
 - **Last checkpoint:** Milestones 1–9 implemented; the development Supabase migration is applied and verified.
 - **Current:** All planned MVP implementation phases are built.
 - **Latest UI update:** Language switching now shows an `EN`/`ID` segmented control, and theme selection uses accessible System/Sun/Moon icon buttons.
+- **Latest navigation update:** Added a four-destination icon-and-label app navigation. It sits at the top on desktop and becomes a safe-area-aware bottom bar on mobile.
 - **Next action:** Complete the remaining E2E and manual QA, provider-specific setup, and operator review of the public legal pages.
 - **Database:** `migrations/app/20261218T0900_initial_auth_notes_rate_limit_notes` is applied to the authorized development database. `pnpm prisma db verify` previously confirmed its schema and contract signature match. No schema changes were needed for Milestones 6–9.
 - **Latest verification:** After the language/theme switcher update, `pnpm typecheck`, `pnpm lint`, `pnpm test` (14 tests), and `pnpm build` pass.

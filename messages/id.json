@@ -89,6 +89,8 @@
     "themeDark": "Gelap"
   },
   "home": {
+    "navHome": "Beranda",
+    "navigation": "Menu utama",
     "title": "Hal-hal baikmu punya tempat.",
     "description": "Jurnal pribadimu siap menyimpan momen yang ingin kamu ingat.",
     "reminder": "Minggu baru memberi kesempatan untuk menemukan hal baik. Tambahkan momen kecil kapan pun kamu siap.",

@@ -10,6 +10,7 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
 import { redirect } from "next/navigation";
+import { AppNavigation } from "@/components/navigation/app-navigation";
 
 export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   return <Suspense fallback={<main className="home-page" aria-busy="true" />}><AuthenticatedHome params={params} /></Suspense>;
@@ -28,10 +29,8 @@ async function AuthenticatedHome({ params }: { params: Promise<{ locale: string 
     <main className="home-page" lang={locale}>
       <header className="home-header shell">
         <Link className="wordmark" href="/" locale={locale}><span className="brand-mark">♥</span><span>be happy<span className="wordmark-dot">.</span></span></Link>
+        <AppNavigation locale={locale} active="home" labels={{ home: copy.navHome, notes: copy.notes, calendar: copy.calendar, profile: copy.profile, navigation: copy.navigation }} />
         <div className="home-header-actions">
-          <Link className="notes-back" href="/notes" locale={locale}>{copy.notes}</Link>
-          <Link className="notes-back" href="/calendar" locale={locale}>{copy.calendar}</Link>
-          <Link className="notes-back" href="/profile" locale={locale}>{copy.profile}</Link>
           <LanguageSwitcher locale={locale} href="/home" label={messages.auth.languageLabel} englishName={messages.auth.englishName} indonesianName={messages.auth.indonesianName} />
           <ThemeSelect label={messages.auth.themeLabel} systemLabel={messages.auth.themeSystem} lightLabel={messages.auth.themeLight} darkLabel={messages.auth.themeDark} />
           <form action={logoutAction}><input type="hidden" name="locale" value={locale} /><button className="home-signout" type="submit">{copy.signOut}</button></form>

@@ -89,6 +89,8 @@
     "themeDark": "Dark"
   },
   "home": {
+    "navHome": "Home",
+    "navigation": "Main menu",
     "title": "Your good things have a home.",
     "description": "Your private journal is ready for the moments you want to keep.",
     "reminder": "A new week is a fresh chance to notice something good. Add a little moment when you’re ready.",

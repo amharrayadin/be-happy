@@ -16,6 +16,7 @@ import { NoteCard } from "@/components/notes/note-card";
 import { Link } from "@/src/i18n/navigation";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
+import { AppNavigation } from "@/components/navigation/app-navigation";
 
 type View = "day" | "week" | "month" | "year";
 type Locale = "en" | "id";
@@ -90,10 +91,7 @@ async function CalendarContent({ params, searchParams }: { params: Promise<{ loc
     <main className="calendar-page">
       <header className="calendar-header shell">
         <Link className="wordmark" href="/home" locale={locale}><span className="brand-mark">♥</span><span>be happy<span className="wordmark-dot">.</span></span></Link>
-        <nav className="calendar-header-links" aria-label={copy.title}>
-          <Link href="/notes" locale={locale}>{messages.home.notes}</Link>
-          <Link href="/home" locale={locale}>{copy.backHome}</Link>
-        </nav>
+        <AppNavigation locale={locale} active="calendar" labels={{ home: messages.home.navHome, notes: messages.home.notes, calendar: messages.home.calendar, profile: messages.home.profile, navigation: messages.home.navigation }} />
       </header>
       <div className="calendar-layout shell">
         <div className="calendar-title-row">

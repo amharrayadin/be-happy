@@ -6,6 +6,7 @@ import { Link } from "@/src/i18n/navigation";
 import { ProfileForms } from "@/components/profile/profile-forms";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
+import { AppNavigation } from "@/components/navigation/app-navigation";
 
 export default function ProfilePage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
@@ -31,7 +32,7 @@ async function ProfileContent({ params, searchParams }: {
   return <main className="profile-page">
     <header className="notes-header shell">
       <Link className="wordmark" href="/home" locale={locale}><span className="brand-mark">♥</span><span>be happy<span className="wordmark-dot">.</span></span></Link>
-      <Link className="notes-back" href="/home" locale={locale}>{messages.notes.backHome}</Link>
+      <AppNavigation locale={locale} active="profile" labels={{ home: messages.home.navHome, notes: messages.home.notes, calendar: messages.home.calendar, profile: messages.home.profile, navigation: messages.home.navigation }} />
     </header>
     <div className="profile-content shell">
       <span className="auth-kicker">✳ be happy</span>

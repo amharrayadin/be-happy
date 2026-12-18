@@ -8,6 +8,7 @@ import { NoteForm } from "@/components/notes/note-form";
 import { NoteCard } from "@/components/notes/note-card";
 import en from "@/messages/en.json";
 import id from "@/messages/id.json";
+import { AppNavigation } from "@/components/navigation/app-navigation";
 
 export default function NotesPage({ params }: { params: Promise<{ locale: string }> }) {
   return <Suspense fallback={<main className="notes-page" aria-busy="true" />}><NotesContent params={params} /></Suspense>;
@@ -26,10 +27,7 @@ async function NotesContent({ params }: { params: Promise<{ locale: string }> })
     <main className="notes-page">
       <header className="notes-header shell">
         <Link className="wordmark" href="/home" locale={locale}><span className="brand-mark">♥</span><span>be happy<span className="wordmark-dot">.</span></span></Link>
-        <nav className="notes-header-links" aria-label={copy.history}>
-          <Link className="notes-back" href="/calendar" locale={locale}>{messages.home.calendar}</Link>
-          <Link className="notes-back" href="/home" locale={locale}>{copy.backHome}</Link>
-        </nav>
+        <AppNavigation locale={locale} active="notes" labels={{ home: messages.home.navHome, notes: messages.home.notes, calendar: messages.home.calendar, profile: messages.home.profile, navigation: messages.home.navigation }} />
       </header>
       <div className="notes-layout shell">
         <section className="notes-composer">
